@@ -114,3 +114,5 @@ venv.bak/
 
 # local development notes
 .notes
+
+.DS_Store
