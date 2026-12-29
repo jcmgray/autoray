@@ -34,6 +34,31 @@ Things to check if new functionality is added:
 Please treat the [numpy AI policy](https://numpy.org/devdocs/dev/ai_policy.html) as a rough guide.
 
 
+## Quickref entries
+
+Keep the [quickref](quickref/index.md) in sync with changes to the code.
+Follow the [quickref spec](quickref-spec.md). Keep the local copy identical
+to the [upstream README](https://github.com/jcmgray/quickref).
+
+- Give each question one Markdown file under `docs/quickref/`. Add its link,
+  one-line summary and hidden toctree entry to the parent `index.md`. For a
+  new top-level topic, copy its summary into `docs/llms.txt` and prefix its
+  link with `_sources/quickref/`.
+- Use NumPy for runnable examples when possible. Each page's `python` blocks
+  run in order in a fresh namespace and temporary directory. If a block needs
+  an optional backend or deliberately raises, explain why and mark it
+  `python quickref-skip`.
+- Run `pixi run pytest -- tests/test_quickref.py` to check snippets, headings,
+  indexes, toctrees, relative links and `llms.txt`. Run `pixi run docs` to
+  check [API cross-references](#referencing-functions-and-methods).
+
+```{toctree}
+:hidden:
+
+Quickref spec <quickref-spec>
+```
+
+
 ## Development Setup
 
 `autoray` uses [pixi](https://pixi.sh) to manage development environments

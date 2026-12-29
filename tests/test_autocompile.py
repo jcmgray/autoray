@@ -14,9 +14,9 @@ BACKENDS = gen_params(backends=_COMPILE_BACKENDS)
 
 def modified_gram_schmidt(X):
     Q = []
-    for j in range(0, shape(X)[0]):
+    for j in range(shape(X)[0]):
         q = X[j, :]
-        for i in range(0, j):
+        for i in range(j):
             rij = do("tensordot", do("conj", Q[i]), q, axes=1)
             q = q - rij * Q[i]
         rjj = do("linalg.norm", q, 2)

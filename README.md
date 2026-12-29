@@ -37,6 +37,10 @@ Beyond that, abstracting the array interface allows you to:
   backends*
 
 
+The [quickref](https://autoray.readthedocs.io/en/latest/quickref/index.html)
+gives short answers to common questions about using and developing `autoray`.
+
+
 ## Basic usage
 
 The main function of `autoray` is

@@ -41,7 +41,7 @@ def test_manual_construct():
         backend=ar.infer_backend(x),
         fn=foo,
         args=((x0, x1), {"1": x2}),
-        kwargs=dict(c={"sub": (x3, x4)}),
+        kwargs={"c": {"sub": (x3, x4)}},
         shape=(7,),
     )
 
@@ -64,9 +64,9 @@ def test_to_device_unsupported():
 
 def modified_gram_schmidt(X):
     Q = []
-    for j in range(0, ar.shape(X)[0]):
+    for j in range(ar.shape(X)[0]):
         q = X[j, :]
-        for i in range(0, j):
+        for i in range(j):
             rij = ar.do("tensordot", ar.do("conj", Q[i]), q, axes=1)
             q = q - rij * Q[i]
         rjj = ar.do("linalg.norm", q, 2)
@@ -618,7 +618,7 @@ def test_traced_function_reentrancy():
     def worker(i, target):
         try:
             results[i] = target()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             errors.append(e)
 
     threads = [

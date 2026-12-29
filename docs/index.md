@@ -39,6 +39,13 @@ Beyond that, abstracting the array interface allows you to:
   backends*
 
 
+## Quickref
+
+Find short answers about using and developing `autoray` in the
+[quickref](quickref/index.md). For raw Markdown, start with
+<a href="llms.txt">llms.txt</a>.
+
+
 ## Basic usage
 
 The main function of `autoray` is [`do`](autoray.do), which takes a function
@@ -115,6 +122,12 @@ automatic_dispatch.md
 random.md
 lazy_computation.ipynb
 compilation.ipynb
+```
+
+```{toctree}
+:hidden:
+
+quickref/index
 ```
 
 ```{toctree}

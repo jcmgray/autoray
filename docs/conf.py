@@ -95,6 +95,9 @@ html_theme_options = {
 
 html_css_files = ["my-styles.css"]
 html_static_path = ["_static"]
+html_extra_path = ["llms.txt"]
+html_copy_source = True
+html_sourcelink_suffix = ""
 html_favicon = "_static/autoray.ico"
 
 pygments_style = "_pygments_light.MarianaLight"

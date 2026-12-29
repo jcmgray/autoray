@@ -1,0 +1,13 @@
+# autoray
+
+> Autoray is a lightweight library for writing backend agnostic array code, with automatic dispatch, lazy tracing and compilation.
+
+## Quickref
+
+- [Quickref index](_sources/quickref/index.md): Browse all quickref topics.
+- [Dispatch](_sources/quickref/dispatch/index.md): Choose a backend, call an operation and diagnose lookup errors.
+- [Arrays and trees](_sources/quickref/arrays/index.md): Create and inspect arrays, convert dtypes and devices, and work with nested inputs.
+- [Registration](_sources/quickref/registration/index.md): Support a custom array class, adapt a backend function or compose an operation.
+- [Random numbers](_sources/quickref/random/index.md): Draw samples, control reproducibility and trace random operations.
+- [Lazy computation and compilation](_sources/quickref/lazy/index.md): Trace shapes, share work, estimate cost and compile a reusable function.
+- [Development](_sources/quickref/development/index.md): Run backend tests, record expected failures and benchmark dispatch.

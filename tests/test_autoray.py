@@ -151,9 +151,9 @@ def test_attribute_prefs(backend, fn, args):
 
 def modified_gram_schmidt(X):
     Q = []
-    for j in range(0, shape(X)[0]):
+    for j in range(shape(X)[0]):
         q = X[j, :]
-        for i in range(0, j):
+        for i in range(j):
             rij = ar.do("tensordot", ar.do("conj", Q[i]), q, 1)
             q = q - rij * Q[i]
 
@@ -182,9 +182,9 @@ def modified_gram_schmidt_np_mimic(X, explicit_namespace=False):
         print(xp)
 
     Q = []
-    for j in range(0, shape(X)[0]):
+    for j in range(shape(X)[0]):
         q = X[j, :]
-        for i in range(0, j):
+        for i in range(j):
             rij = xp.tensordot(xp.conj(Q[i]), q, 1)
             q = q - rij * Q[i]
 

@@ -1,6 +1,6 @@
 [project]
 name = "autoray"
-description = "Abstract your array operations."
+description = "A lightweight library for writing backend agnostic array code, with automatic dispatch, lazy tracing and compilation."
 readme = { file = "README.md", content-type = "text/markdown" }
 dynamic = ["version"]
 authors = [{ name = "Johnnie Gray", email = "johnniemcgray@gmail.com" }]
@@ -52,6 +52,7 @@ docs = [
 ]
 
 [project.urls]
+"Quickref" = "https://autoray.readthedocs.io/en/latest/quickref/index.html"
 "Documentation" = "https://autoray.readthedocs.io/"
 "Repository" = "https://github.com/jcmgray/autoray/"
 "Issues" = "https://github.com/jcmgray/autoray/issues"

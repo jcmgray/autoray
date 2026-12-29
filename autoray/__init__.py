@@ -1,3 +1,10 @@
+"""A lightweight library for writing backend agnostic array code, with
+automatic dispatch, lazy tracing and compilation.
+
+Documentation: https://autoray.readthedocs.io/
+Quickref: https://autoray.readthedocs.io/en/latest/quickref/index.html
+"""
+
 from importlib.metadata import PackageNotFoundError as _PackageNotFoundError
 from importlib.metadata import version as _version
 
