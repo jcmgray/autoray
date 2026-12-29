@@ -1,5 +1,6 @@
 """Check quickref examples and navigation in the Markdown sources."""
 
+import json
 import re
 from pathlib import Path
 
@@ -21,7 +22,14 @@ BULLET = re.compile(r"^- \[[^\]]+\]\(([^)]+)\):[ \t]+(\S.*)$", re.MULTILINE)
 
 
 def read(path):
-    return path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".ipynb":
+        text = "\n\n".join(
+            "".join(cell["source"])
+            for cell in json.loads(text)["cells"]
+            if cell["cell_type"] == "markdown"
+        )
+    return text
 
 
 def parse_page(path):
@@ -67,11 +75,15 @@ def test_quickref_page(path, tmp_path, monkeypatch):
         assert target.is_file(), link
         targets.append(target)
         if anchor:
-            headings = re.findall(r"^#+ (.+)$", read(target), re.MULTILINE)
-            assert anchor in {
+            text, _ = parse_page(target)
+            headings = re.findall(r"^#+ (.+)$", text, re.MULTILINE)
+            anchors = {
                 re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
                 for h in headings
-            }, link
+            }
+            # explicit myst labels, e.g. (my-label)=
+            anchors.update(re.findall(r"^\((\S+)\)=$", text, re.MULTILINE))
+            assert anchor in anchors, link
 
     if is_redirect(path):
         assert any(p in PAGES and not is_redirect(p) for p in targets)
