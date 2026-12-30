@@ -1240,7 +1240,18 @@ def find_broadcast_shape(xshape, yshape):
         xshape = (1,) * (yndim - xndim) + xshape
     elif yndim < xndim:
         yshape = (1,) * (xndim - yndim) + yshape
-    return tuple(max(d1, d2) for d1, d2 in zip(xshape, yshape))
+    shape = []
+    for d1, d2 in zip(xshape, yshape):
+        if d1 == d2 or d1 == 1:
+            shape.append(d2)
+        elif d2 == 1:
+            shape.append(d1)
+        else:
+            raise ValueError(
+                f"operands could not be broadcast together with shapes "
+                f"{tuple(xshape)} {tuple(yshape)}"
+            )
+    return tuple(shape)
 
 
 # -------------------------------- interface -------------------------------- #
@@ -1807,12 +1818,16 @@ def split(ary, indices_or_sections, axis=0):
 def where(condition, x, y):
     x = ensure_lazy(x)
     condition = ensure_lazy(condition)
+    y = ensure_lazy(y)
+    backend = find_common_backend(condition, x, y)
     return LazyArray(
-        backend=find_common_backend(condition, x),
+        backend=backend,
         fn=get_lib_fn(x.backend, "where"),
         args=(condition, x, y),
         kwargs=None,
-        shape=find_broadcast_shape(condition.shape, x.shape),
+        shape=find_broadcast_shape(
+            find_broadcast_shape(condition.shape, x.shape), y.shape
+        ),
         deps=tuple(a for a in (condition, x, y) if isinstance(a, LazyArray)),
     )
 

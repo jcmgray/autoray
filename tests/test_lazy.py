@@ -647,6 +647,25 @@ def test_where():
     assert_allclose(z, [1, 1, 3, 4])
 
 
+def test_where_broadcasts_all_operands():
+    condition = lazy.Variable(shape=(2, 1), backend="numpy")
+    x = lazy.Variable(shape=(1, 1), backend="numpy")
+    y = lazy.Variable(shape=(1, 3), backend="numpy")
+
+    out = ar.do("where", condition, x, y)
+
+    assert out.shape == (2, 3)
+    assert y in out.deps
+
+    with pytest.raises(ValueError, match="could not be broadcast"):
+        ar.do(
+            "where",
+            lazy.Variable(shape=(2, 1), backend="numpy"),
+            lazy.Variable(shape=(1, 2), backend="numpy"),
+            lazy.Variable(shape=(3,), backend="numpy"),
+        )
+
+
 def test_lazy_function_pytree_input_and_output():
     inputs = {
         "a": lazy.Variable(shape=(2, 3), backend="numpy"),
