@@ -9,7 +9,7 @@ Release notes for `autoray`.
 - Added a [quickref](quickref/index.md) with runnable examples, troubleshooting tips and guidance for contributors.
 - `autoray.lazy` now supports `"random.array"` and `"random.default_rng"`, so these can be traced for cost and complexity estimates. A lazy `like` supplies backend, dtype and device when computed. `rng` can be a seed, a backend generator, or a lazy generator from `"random.default_rng"`, which has methods `normal`, `standard_normal`, `uniform` and `random`. Each call of a compiled `Function` draws new samples, unless `rng` is a seed or a seeded lazy generator, which give the same samples on every call.
 - Improved experimental complexity tracing
-- Fixed `autoray.lazy.where` shape inference to include all three operands and reject incompatible broadcast dimensions.
+- Fixed lazy `where` shape inference to include all three operands. Broadcast shape checks now reject incompatible dimensions while retaining the existing advanced-indexing behavior and correctly handle size-0 dimensions.
 
 ## v0.11.0 (2026-08-22)
 

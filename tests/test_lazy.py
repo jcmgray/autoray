@@ -2,6 +2,7 @@ import functools
 import re
 import sys
 
+import numpy as np
 import pytest
 from numpy.testing import assert_allclose, assert_raises
 
@@ -664,6 +665,24 @@ def test_where_broadcasts_all_operands():
             lazy.Variable(shape=(1, 2), backend="numpy"),
             lazy.Variable(shape=(3,), backend="numpy"),
         )
+
+    zero = ar.do(
+        "where",
+        lazy.Variable(shape=(0,), backend="numpy"),
+        lazy.Variable(shape=(1,), backend="numpy"),
+        lazy.Variable(shape=(0,), backend="numpy"),
+    )
+    assert zero.shape == (0,)
+
+
+def test_where_uses_common_backend_for_scalar_x():
+    condition = lazy.array(np.array([True, False]))
+    y = lazy.array(np.array([2, 3]))
+
+    out = ar.do("where", condition, 1, y)
+
+    assert out.backend == "numpy"
+    assert_allclose(out.compute(), [1, 3])
 
 
 def test_lazy_function_pytree_input_and_output():
