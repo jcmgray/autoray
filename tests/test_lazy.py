@@ -2,6 +2,7 @@ import functools
 import re
 import sys
 
+import numpy as np
 import pytest
 from numpy.testing import assert_allclose, assert_raises
 
@@ -647,6 +648,52 @@ def test_where():
     assert_allclose(z, [1, 1, 3, 4])
 
 
+def test_where_broadcasts_all_operands():
+    condition = lazy.Variable(shape=(2, 1), backend="numpy")
+    x = lazy.Variable(shape=(1, 1), backend="numpy")
+    y = lazy.Variable(shape=(1, 3), backend="numpy")
+
+    out = ar.do("where", condition, x, y)
+
+    assert out.shape == (2, 3)
+    assert any(dep is y for dep in out.deps)
+
+    with pytest.raises(ValueError, match="could not be broadcast"):
+        ar.do(
+            "where",
+            lazy.Variable(shape=(2, 1), backend="numpy"),
+            lazy.Variable(shape=(1, 2), backend="numpy"),
+            lazy.Variable(shape=(3,), backend="numpy"),
+        )
+
+    zero = ar.do(
+        "where",
+        lazy.Variable(shape=(0,), backend="numpy"),
+        lazy.Variable(shape=(1,), backend="numpy"),
+        lazy.Variable(shape=(0,), backend="numpy"),
+    )
+    assert zero.shape == (0,)
+
+
+def test_where_uses_common_backend_for_scalar_x():
+    torch = pytest.importorskip("torch")
+    condition = lazy.array(torch.tensor([True, False]))
+    y = lazy.array(torch.tensor([2, 3]))
+
+    out = ar.do("where", condition, 1, y)
+
+    assert out.backend == "torch"
+    torch.testing.assert_close(out.compute(), torch.tensor([1, 3]))
+
+
+@pytest.mark.parametrize("op", [lazy.add, lazy.complex])
+def test_broadcast_empty_axis(op):
+    x = lazy.array(np.empty(0))
+    y = lazy.array(np.ones(1))
+    out = op(x, y)
+    assert out.shape == out.compute().shape == (0,)
+
+
 def test_lazy_function_pytree_input_and_output():
     inputs = {
         "a": lazy.Variable(shape=(2, 3), backend="numpy"),
@@ -728,6 +775,14 @@ def test_getitem(indices, shape):
     lazy_func_shape = fn([a]).shape
     assert_allclose(np_shape, lazy_shape)
     assert_allclose(np_shape, lazy_func_shape)
+
+
+def test_getitem_boolean_mask_and_integer_array():
+    a = np.arange(20).reshape(5, 4)
+    mask = np.array([True, False, True, False, True])
+    cols = np.array([0, 1, 2])
+    out = lazy.array(a)[mask, cols]
+    np.testing.assert_array_equal(out.compute(), a[mask, cols])
 
 
 def random_indexer(ndim_min=0, ndim_max=10, d_min=1, d_max=5, seed=None):

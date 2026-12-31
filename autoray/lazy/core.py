@@ -1233,14 +1233,28 @@ def find_common_backend(*xs):
 
 
 @functools.lru_cache(1024)
-def find_broadcast_shape(xshape, yshape):
+def find_broadcast_shape(xshape, yshape, strict=True):
     xndim = len(xshape)
     yndim = len(yshape)
     if xndim < yndim:
         xshape = (1,) * (yndim - xndim) + xshape
     elif yndim < xndim:
         yshape = (1,) * (xndim - yndim) + yshape
-    return tuple(max(d1, d2) for d1, d2 in zip(xshape, yshape))
+    if not strict:
+        return tuple(max(d1, d2) for d1, d2 in zip(xshape, yshape))
+
+    shape = []
+    for d1, d2 in zip(xshape, yshape):
+        if d1 == d2 or d1 == 1:
+            shape.append(d2)
+        elif d2 == 1:
+            shape.append(d1)
+        else:
+            raise ValueError(
+                f"operands could not be broadcast together with shapes "
+                f"{tuple(xshape)} {tuple(yshape)}"
+            )
+    return tuple(shape)
 
 
 # -------------------------------- interface -------------------------------- #
@@ -1479,7 +1493,7 @@ def getitem(a, key):
             else:
                 # check if broadcast shape matches
                 adv_idx_shape = find_broadcast_shape(
-                    adv_idx_shape, _get_py_shape(k)
+                    adv_idx_shape, _get_py_shape(k), strict=False
                 )
                 # advanced indexing location is only retained when
                 # all advanced indices are adjacent -> need to track
@@ -1807,12 +1821,16 @@ def split(ary, indices_or_sections, axis=0):
 def where(condition, x, y):
     x = ensure_lazy(x)
     condition = ensure_lazy(condition)
+    y = ensure_lazy(y)
+    backend = find_common_backend(condition, x, y)
     return LazyArray(
-        backend=find_common_backend(condition, x),
-        fn=get_lib_fn(x.backend, "where"),
+        backend=backend,
+        fn=get_lib_fn(backend, "where"),
         args=(condition, x, y),
         kwargs=None,
-        shape=find_broadcast_shape(condition.shape, x.shape),
+        shape=find_broadcast_shape(
+            find_broadcast_shape(condition.shape, x.shape), y.shape
+        ),
         deps=tuple(a for a in (condition, x, y) if isinstance(a, LazyArray)),
     )
 
